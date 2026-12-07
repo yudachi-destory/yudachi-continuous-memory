@@ -1,0 +1,25 @@
+node_modules/
+dist/
+runtime/
+tmp/
+temp/
+coverage/
+.yudachi-mcp-memory/
+*.lock
+*.log
+*.tmp
+*.tgz
+.env*
+!.env.example
+.DS_Store
+Thumbs.db
+~$*
+memory.v*.json
+memory.*.v*.json
+
+# Local research and deployment records
+/docs/INCIDENT_2026-11-18_OpenCodeGo_SessionID_调用故障复盘.md
+/docs/夕立V2_*.md
+/docs/夕立V2_*.docx
+/ACCEPTANCE.md
+/SOURCE_BASELINE.json

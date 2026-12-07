@@ -1,0 +1,85 @@
+{
+  "name": "@yudachi/continuous-memory",
+  "version": "0.3.1",
+  "type": "module",
+  "license": "MIT",
+  "description": "Evidence-based continuous memory for MCP clients and DSH, with audience-scoped recall and forgetting",
+  "engines": {
+    "node": ">=24.18.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./dsh": {
+      "types": "./dist/dsh.d.ts",
+      "default": "./dist/dsh.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.ts",
+      "default": "./dist/mcp.js"
+    },
+    "./package.json": "./package.json",
+    "./qq": {
+      "types": "./dist/qq.d.ts",
+      "default": "./dist/qq.js"
+    },
+    "./migration": {
+      "types": "./dist/migration.d.ts",
+      "default": "./dist/migration.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node node_modules/typescript/bin/tsc -p tsconfig.json",
+    "check": "node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "check:load": "node scripts/check-dsh-load.mjs",
+    "check:core": "node scripts/check-g5-core.mjs runtime/core-check . A",
+    "check:mcp": "node scripts/check-mcp.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.5",
+    "@deepseek-ai/dsh-agent": "0.2.1-rc.2 || 0.2.2-rc.5",
+    "@deepseek-ai/dsh-session": "0.2.1-rc.2 || 0.2.2-rc.5",
+    "@deepseek-ai/dsh-llm": "0.2.1-rc.2 || 0.2.2-rc.5"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-agent": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-session": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-llm": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "@deepseek-ai/cordis": "4.0.5",
+    "@deepseek-ai/dsh-agent": "0.2.1-rc.2",
+    "@deepseek-ai/dsh-session": "0.2.1-rc.2",
+    "@deepseek-ai/dsh-llm": "0.2.1-rc.2"
+  },
+  "bin": {
+    "yudachi-memory-migrate": "./dist/migration-cli.js",
+    "yudachi-memory-mcp": "./dist/mcp.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "agent-memory",
+    "continuous-memory",
+    "semantic-search",
+    "act-r",
+    "fsrs"
+  ]
+}
