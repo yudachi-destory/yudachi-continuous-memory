@@ -37,21 +37,23 @@ npx --no-install yudachi-memory-mcp --storage "/absolute/path/to/my-memory"
 #### 发给 Codex 的一键安装指令
 
 ```text
-请帮我把本地连续记忆 MCP 插件安装到 Codex 中：
-1. 在我的 Codex 全局配置 `~/.codex/config.toml` 中添加 `[mcp_servers.yudachi-memory]`，设置 `enabled = true`、`command` 为当前 `node` 可执行文件路径、`args` 为 `["<你的仓库绝对路径>/dist/mcp.js", "--storage", "<你的独立记忆存储目录>", "--audience", "desktop-owner"]`。
-2. 在我的 Codex 全局规则 `~/.codex/AGENTS.md` 中补充两条记忆协同规则：
+请帮我安装开源项目 `https://github.com/yudachi-destory/yudachi-continuous-memory` 里的连续记忆 MCP 插件到 Codex 中：
+1. 如果本机尚未克隆该项目，请先 `git clone https://github.com/yudachi-destory/yudachi-continuous-memory.git` 到本地合适目录，并执行 `npm install && npm run build`。
+2. 在我的 Codex 全局配置 `~/.codex/config.toml` 中添加 `[mcp_servers.yudachi-memory]`，设置 `enabled = true`、`command` 为当前 `node` 可执行文件路径、`args` 为 `["<克隆目录绝对路径>/dist/mcp.js", "--storage", "<独立记忆存储目录>", "--audience", "desktop-owner"]`。
+3. 在我的 Codex 全局规则 `~/.codex/AGENTS.md` 中补充两条记忆协同规则：
    - 遇到“之前”“刚才”“上次”“还记得吗”等跨回合指代时，先调用 `memory_recall(mode: "reactive")` 查库后再回答；
    - 只要本轮完成了实质性交互（写代码、写文档/小说、知识讲解、日常事件、用户偏好或待办计划），结束前主动调用 `memory_record` 简明记一笔（不重要的事由插件自然遗忘机制自动淡忘）。
-3. 完成后重连 MCP 并实测 `memory_status` → `memory_record` → `memory_recall` → `memory_erase` 确认可用。
+4. 完成后重连 MCP 并实测 `memory_status` → `memory_record` → `memory_recall` → `memory_erase` 确认可用。
 ```
 
 #### 发给 DSH 的一键安装指令
 
 ```text
-请帮我把本地连续记忆 MCP 插件安装到 DSH 中：
-1. 在我的 DSH profile `cordis.patch.yml` 中用 `- insert:` 挂载 `@deepseek-ai/dsh-mcp-client`（`id: mcp-yudachi-memory`、`serverName: yudachi-memory`、`transport: stdio`、`command` 为 `node`、`args` 为 `["<你的仓库绝对路径>/dist/mcp.js", "--storage", "<你的独立记忆存储目录>", "--audience", "desktop-owner"]`、`toolCallTimeoutMs: 60000`、`startupTimeoutMs: 20000`、`failOnStartupError: false`）。
-2. 在我的全局指令（如 `prompt-inject.md`）中补充记忆协同规则：新会话或跨回合指代先调用 `memory_recall(mode: "reactive")`；每次完成实质性交互（写代码、生成文档、知识问答、日常偏好或计划）后主动调用 `memory_record` 简明记录。
-3. 触发加载后实测 `memory_status`、`memory_record`、`memory_recall` 与 `memory_erase` 确认 5 个工具可用。
+请帮我安装开源项目 `https://github.com/yudachi-destory/yudachi-continuous-memory` 里的连续记忆 MCP 插件到 DSH 中：
+1. 如果本机尚未克隆该项目，请先 `git clone https://github.com/yudachi-destory/yudachi-continuous-memory.git` 到本地合适目录，并执行 `npm install && npm run build`。
+2. 在我的 DSH profile `cordis.patch.yml` 中用 `- insert:` 挂载 `@deepseek-ai/dsh-mcp-client`（`id: mcp-yudachi-memory`、`serverName: yudachi-memory`、`transport: stdio`、`command` 为 `node`、`args` 为 `["<克隆目录绝对路径>/dist/mcp.js", "--storage", "<独立记忆存储目录>", "--audience", "desktop-owner"]`、`toolCallTimeoutMs: 60000`、`startupTimeoutMs: 20000`、`failOnStartupError: false`）。
+3. 在我的全局指令（如 `prompt-inject.md`）中补充记忆协同规则：新会话或跨回合指代先调用 `memory_recall(mode: "reactive")`；每次完成实质性交互（写代码、生成文档、知识问答、日常偏好或计划）后主动调用 `memory_record` 简明记录。
+4. 触发加载后实测 `memory_status`、`memory_record`、`memory_recall` 与 `memory_erase` 确认 5 个工具可用。
 ```
 
 ### 工具
