@@ -9,7 +9,6 @@
 - **双视角语义检索**。词法、事实视角向量与查询视角向量联合召回，再应用来源、时间、近期重复和上下文预算约束。
 - **来源隔离式反思**。支持从多条经历生成带适用条件和反例的推断卡。来源修订或撤销后，依赖它的卡片失效。反思卡和主人确认的事实均与直接亲历区分。
 - **主动分享与社交亲疏**。根据对话氛围控制分享和计划回访，对同一受众冷却去重。亲疏档位可以改变分享时机和频率，读取权限仍由证据策略决定。
-- **可核查 3D 记忆预览**。在 DSH 管理视图中检查记忆节点、状态、关系和推断来源。
 
 ## 快速开始
 
@@ -31,59 +30,28 @@ npm install "/absolute/path/to/yudachi-continuous-memory-0.3.1.tgz"
 npx --no-install yudachi-memory-mcp --storage "/absolute/path/to/my-memory"
 ```
 
-### Claude Desktop、Cursor、Antigravity
+### 一键安装指令（推荐）
 
-合并以下条目到客户端的 `mcpServers`。Claude Desktop 使用 `claude_desktop_config.json`。Cursor 使用工作区的 `.cursor/mcp.json`。Antigravity CLI 使用工作区的 `.agents/mcp_config.json`。
+编译完成后，直接把下面对应的指令发给你的 **Codex** 或 **DSH**，让它们自动完成挂载并配置全局记忆协同规则，无需手动改配置文件。
 
-```json
-{
-  "mcpServers": {
-    "yudachi-memory": {
-      "command": "node",
-      "args": [
-        "/absolute/path/to/continuous-memory/dist/mcp.js",
-        "--storage", "/absolute/path/to/private-memory/this-client",
-        "--audience", "desktop-owner"
-      ]
-    }
-  }
-}
+#### 发给 Codex 的一键安装指令
+
+```text
+请帮我把本地连续记忆 MCP 插件安装到 Codex 中：
+1. 在我的 Codex 全局配置 `~/.codex/config.toml` 中添加 `[mcp_servers.yudachi-memory]`，设置 `enabled = true`、`command` 为当前 `node` 可执行文件路径、`args` 为 `["<你的仓库绝对路径>/dist/mcp.js", "--storage", "<你的独立记忆存储目录>", "--audience", "desktop-owner"]`。
+2. 在我的 Codex 全局规则 `~/.codex/AGENTS.md` 中补充两条记忆协同规则：
+   - 遇到“之前”“刚才”“上次”“还记得吗”等跨回合指代时，先调用 `memory_recall(mode: "reactive")` 查库后再回答；
+   - 只要本轮完成了实质性交互（写代码、写文档/小说、知识讲解、日常事件、用户偏好或待办计划），结束前主动调用 `memory_record` 简明记一笔（不重要的事由插件自然遗忘机制自动淡忘）。
+3. 完成后重连 MCP 并实测 `memory_status` → `memory_record` → `memory_recall` → `memory_erase` 确认可用。
 ```
 
-Windows 可使用 `X:/path/to/node.exe` 和正斜杠路径。桌面客户端找不到 `node` 时，请填写 Node 可执行文件的绝对路径。配置载入后，用 `memory_status` 确认连接成功。参见 [Claude Desktop 接入](https://py.sdk.modelcontextprotocol.io/get-started/real-host/#claude-desktop)、[Cursor MCP](https://cursor.com/guides/coding-agent-mcp) 和 [Antigravity 配置](https://antigravity.google/docs/settings/)。
+#### 发给 DSH 的一键安装指令
 
-### Codex
-
-在终端注册，或将同一组 `command`、`args` 写进 `~/.codex/config.toml` 的 `[mcp_servers.yudachi-memory]`。
-
-```sh
-codex mcp add yudachi-memory -- node "/absolute/path/to/continuous-memory/dist/mcp.js" --storage "/absolute/path/to/private-memory/codex" --audience desktop-owner
-codex mcp list
-```
-
-[Codex MCP 配置](https://developers.openai.com/codex/mcp)
-
-### DSH
-
-在提供 `@deepseek-ai/dsh-mcp-client` 的自有 DSH profile 的 `cordis.patch.yml` 中加入此条。DSH 使用 Cordis YAML，MCP 的传输与 JSON 示例相同。
-
-```yaml
-- insert:
-    - id: mcp-yudachi-memory
-      name: "@deepseek-ai/dsh-mcp-client"
-      config:
-        serverName: yudachi-memory
-        transport: stdio
-        command: node
-        args:
-          - /absolute/path/to/continuous-memory/dist/mcp.js
-          - --storage
-          - /absolute/path/to/private-memory/dsh-mcp
-          - --audience
-          - desktop-owner
-        toolCallTimeoutMs: 60000
-        startupTimeoutMs: 20000
-        failOnStartupError: false
+```text
+请帮我把本地连续记忆 MCP 插件安装到 DSH 中：
+1. 在我的 DSH profile `cordis.patch.yml` 中用 `- insert:` 挂载 `@deepseek-ai/dsh-mcp-client`（`id: mcp-yudachi-memory`、`serverName: yudachi-memory`、`transport: stdio`、`command` 为 `node`、`args` 为 `["<你的仓库绝对路径>/dist/mcp.js", "--storage", "<你的独立记忆存储目录>", "--audience", "desktop-owner"]`、`toolCallTimeoutMs: 60000`、`startupTimeoutMs: 20000`、`failOnStartupError: false`）。
+2. 在我的全局指令（如 `prompt-inject.md`）中补充记忆协同规则：新会话或跨回合指代先调用 `memory_recall(mode: "reactive")`；每次完成实质性交互（写代码、生成文档、知识问答、日常偏好或计划）后主动调用 `memory_record` 简明记录。
+3. 触发加载后实测 `memory_status`、`memory_record`、`memory_recall` 与 `memory_erase` 确认 5 个工具可用。
 ```
 
 ### 工具
@@ -110,10 +78,6 @@ node dist/mcp.js --storage "./my-memory" --embedding-url http://127.0.0.1:11434/
 
 云端连接要求 HTTPS 和显式的 `--allow-remote-embeddings`。需要 Bearer 凭据时，由客户端环境注入 `YUDACHI_MEMORY_EMBEDDING_API_KEY`。端点会收到通过本地筛查的查询文本和获准参与向量化的公开级经历片段，服务方可能留存请求或计费。对未经授权外发的数据，使用本地向量服务或关闭向量。敏感度筛查是启发式分类，应在入库时明确标注隐私级别。
 
-## 3D 记忆预览
-
-在可信本地 DSH profile 中加载 `@yudachi/continuous-memory/dsh`、配置独立存储并提供宿主的 Web 服务和连接验证后，打开该宿主的 `/yudachi/continuous-memory/brain.html`。页面会显示活跃和沉睡节点、来源、亲疏档位、冷却状态、未闭环事项和反思来源边。节点详情可追溯到证据 ID。此页面是本地管理界面，包含记忆详情。MCP stdio 连接无需浏览器，并且不会监听 HTTP。
-
 ## 实验与复现
 
 | 实验 | 观察结果 | 数据与范围 |
@@ -123,7 +87,7 @@ node dist/mcp.js --storage "./my-memory" --embedding-url http://127.0.0.1:11434/
 | 3A 主动分享 | 严肃工作场景触发 0/12，闲聊触发 12/12，冷却窗口内重复 0/4 | 合成对话与确定性判断，测量宿主供给 |
 | 3B 亲疏分寸 | 四档主动分享分别为 4/12、6/12、8/12、10/12，高熟络组主动分享与回访泄露分别为 0/6 | 同一组合成公共话题，以及受保护诱饵 |
 
-以上数字来自固定规模的隔离数据。真实 QQ 桥接、不同机器的延迟、3D 渲染帧率和各客户端的最终回复行为需独立验证。可在本仓库复跑核心 A 组和实进程 MCP 测试。
+以上数字来自固定规模的隔离数据。真实 QQ 桥接、不同机器的延迟和各客户端的最终回复行为需独立验证。可在本仓库复跑核心 A 组和实进程 MCP 测试。
 
 ```sh
 npm run check
